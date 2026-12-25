@@ -10,6 +10,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 
+- **SSO login prompts** (#2955): `graphistry.register(...)` with SSO prints the login address and login steps again, as 0.62.2 did. On `develop` they had moved to info-level logging, so a terminal or script showed no address at the default log level.
 - `plot()` and `upload()` convert a categorical column whose categories mix types, such as `[1, 'x']`, to text like other mixed-type columns, instead of failing with `ArrowInvalid`. With `validate='strict'` they raise `ArrowConversionError` naming the column.
 - `keep_nodes()` accepts a set, tuple or pandas Index of node ids. Without cuDF installed these raised `ModuleNotFoundError: No module named 'cudf'`, and any other unsupported type now raises `ValueError`.
 - `from_networkx()`, `networkx2pandas()` and `plot()` of a NetworkX graph no longer let attributes overwrite the graph structure (#2931): an edge attribute named like the source or destination column (by default `src`, `dst`) or a node attribute named like the node column (by default `n`) is kept as `<name>_property` (such as `src_property`) when its value differs, and the column holds the NetworkX ids, instead of silently rewiring the graph. This includes graphs whose attributes gave every node and edge a matching new name, which used to load under the new names; bind other column names, then rebind to those attributes, to keep the old names. A node that is itself named `n` no longer raises.
@@ -72,7 +73,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - Shared plans distinguish concurrent agent instances under the same account and track ownership across handoffs.
 - Workers can consult the full queue in the planner’s `plan.md` and continue authorized work across task boundaries.
 - Planner and worker guidance now explains how to continue independent tasks while a review or CI job is pending.
-- **Logging: last T201 batch** (#2534): `graphistry/pygraphistry.py` routes its SSO instructions, countdown and success messages through the module logger at info level and its token-expired and engine-ignored messages at warning level instead of `print()`; the T201 per-file-ignore and `PRINT_BASELINE` ratchet are now empty.
+- **Logging: last T201 batch** (#2534): `graphistry/pygraphistry.py` routes its token-expired and engine-ignored messages through the module logger at warning level instead of `print()`; the T201 per-file-ignore and `PRINT_BASELINE` ratchet are now empty.
 - **RAPIDS and Polars hazards skill for GFQL** (#2632): a short checklist for contributors and reviewers covering silent dtype and order changes, release differences that have hit GFQL, hidden copies, and executor behavior.
 - **CI: RAPIDS API boundary guard** (#2629): keep direct `pylibcudf` access behind the GFQL compatibility seam and prevent product code from reading or changing cuDF's process-global pandas-compatible mode.
 - **PR hygiene: flag master bases without a hotfix reason** (#2626): report the base issue for all fork pull requests targeting `master` and same-repository `master` pull requests without a `Hotfix: <reason>` description line, including drafts.
